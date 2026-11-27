@@ -5,6 +5,7 @@ Contains document extraction, semantic chunking, dense vector storage (FAISS),
 RAG retrieval pipelines, conversational memory, and LLM-powered legal analyzers.
 """
 
+from backend.llm_factory import get_llm
 from backend.document_processor import DocumentProcessor
 from backend.embeddings import get_embedding_model
 from backend.vector_store import VectorStoreManager
@@ -16,6 +17,7 @@ from backend.risk_analyzer import RiskAnalyzer
 from backend.contract_comparator import ContractComparator
 
 __all__ = [
+    "get_llm",
     "DocumentProcessor",
     "get_embedding_model",
     "VectorStoreManager",

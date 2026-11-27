@@ -37,22 +37,15 @@ class DocumentSummarizer:
         self.temperature = temperature
         self._llm = None
 
-    def get_llm(self) -> ChatOllama:
-        """Initialize or retrieve cached ChatOllama instance."""
-        status = check_ollama_status(self.base_url)
-        if not status["running"]:
-            raise ConnectionError(
-                f"Cannot connect to Ollama at {self.base_url}. Please start the Ollama service."
-            )
-
-        if self._llm is None or self._llm.model != self.model_name:
-            self._llm = ChatOllama(
-                model=self.model_name,
-                base_url=self.base_url,
-                temperature=self.temperature,
-                num_ctx=3072,  # Optimized context window for CPU inference
-            )
-        return self._llm
+    def get_llm(self):
+        """Initializes or retrieves the active LLM (Local Ollama or Cloud Fallback)."""
+        from backend.llm_factory import get_llm
+        return get_llm(
+            model_name=self.model_name,
+            temperature=self.temperature,
+            num_ctx=3072,
+            base_url=self.base_url,
+        )
 
     def generate_summary(
         self,

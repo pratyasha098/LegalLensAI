@@ -47,35 +47,15 @@ class RAGPipeline:
         self.top_k = top_k
         self._llm = None
 
-    def get_llm(self) -> ChatOllama:
-        """
-        Lazily initializes the ChatOllama client.
-        Validates Ollama connection before invocation.
-        """
-        status = check_ollama_status(self.base_url)
-        if not status["running"]:
-            raise ConnectionError(
-                f"Cannot connect to Ollama at {self.base_url}. "
-                "Please make sure the Ollama application is running locally. "
-                "Run `ollama serve` or open the Ollama desktop app."
-            )
-
-        # Check if the requested model is pulled
-        if status["models"] and not any(self.model_name in m for m in status["models"]):
-            available = ", ".join(status["models"]) if status["models"] else "None"
-            logger.warning(
-                f"Model '{self.model_name}' was not detected in local Ollama models ({available}). "
-                f"Ollama will attempt to pull or run it."
-            )
-
-        if self._llm is None or self._llm.model != self.model_name:
-            self._llm = ChatOllama(
-                model=self.model_name,
-                base_url=self.base_url,
-                temperature=self.temperature,
-                num_ctx=2048,  # Efficient context window for fast CPU pre-fill
-            )
-        return self._llm
+    def get_llm(self):
+        """Initializes or retrieves the active LLM (Local Ollama or Cloud Fallback)."""
+        from backend.llm_factory import get_llm
+        return get_llm(
+            model_name=self.model_name,
+            temperature=self.temperature,
+            num_ctx=2048,
+            base_url=self.base_url,
+        )
 
     def retrieve_context(self, query: str) -> List[Dict[str, Any]]:
         """

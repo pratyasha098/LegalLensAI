@@ -77,15 +77,39 @@ def render_sidebar(ollama_status: Dict[str, Any], active_docs: List[Dict[str, An
                 unsafe_allow_html=True
             )
         else:
-            st.markdown(
-                """
-                <div style="display: flex; align-items: center; gap: 8px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 6px 10px; margin-bottom: 0.8rem;">
-                    <span style="height: 10px; width: 10px; background-color: #EF4444; border-radius: 50%; display: inline-block;"></span>
-                    <span style="font-size: 0.82rem; color: #F87171; font-weight: 600;">Ollama Offline</span>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+            # Check for cloud fallback
+            from backend.llm_factory import get_configured_api_key
+            cloud_key = get_configured_api_key()
+
+            if cloud_key:
+                st.markdown(
+                    """
+                    <div style="display: flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 6px 10px; margin-bottom: 0.8rem;">
+                        <span style="height: 10px; width: 10px; background-color: #10B981; border-radius: 50%; display: inline-block;"></span>
+                        <span style="font-size: 0.82rem; color: #34D399; font-weight: 600;">Cloud AI Active (Groq Llama 3.3)</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    """
+                    <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px 10px; margin-bottom: 0.8rem;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                            <span style="height: 8px; width: 8px; background-color: #F59E0B; border-radius: 50%; display: inline-block;"></span>
+                            <span style="font-size: 0.8rem; color: #FBBF24; font-weight: 600;">Cloud Mode Active</span>
+                        </div>
+                        <div style="font-size: 0.72rem; color: #CBD5E1;">Ollama is offline. To enable cloud inference, enter a free Groq API key below.</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                with st.expander("🔑 Add Free Cloud API Key", expanded=False):
+                    st.markdown("<span style='font-size:0.75rem; color:#94A3B8;'>Get a free key in 1 click at <a href='https://console.groq.com/keys' target='_blank' style='color:#D4AF37;'>console.groq.com</a> (No credit card needed).</span>", unsafe_allow_html=True)
+                    user_key = st.text_input("Groq API Key", type="password", key="groq_key_input", placeholder="gsk_...")
+                    if user_key:
+                        st.session_state["custom_groq_key"] = user_key
+                        st.rerun()
 
         # Active Documents Widget
         st.markdown("<div style='font-size: 0.85rem; font-weight: 700; color: #D4AF37; margin-bottom: 0.5rem;'>📚 ACTIVE CONTRACTS</div>", unsafe_allow_html=True)
