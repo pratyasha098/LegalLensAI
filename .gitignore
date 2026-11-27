@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+.env
+.venv/
+venv/
+ENV/
+
+# Streamlit
+.streamlit/
+
+# Vector Store and Uploaded Temporary Files
+data/uploads/
+data/vector_stores/
+*.faiss
+*.pkl
+
+# HuggingFace & Torch cache
+.cache/
+hf_cache/
+
+# OS specific
+.DS_Store
+Thumbs.db
