@@ -10,15 +10,22 @@ Runs locally with zero external API calls.
 import os
 import logging
 from typing import Optional
+from pathlib import Path
+
+# Check if model is already cached locally; if so, enforce offline mode BEFORE importing HF libraries
+# to eliminate 50+ second DNS retry timeouts on offline systems/sandboxes.
+_hf_cache = Path.home() / ".cache" / "huggingface" / "hub"
+_default_cache = _hf_cache / "models--sentence-transformers--all-MiniLM-L6-v2"
+if _default_cache.exists():
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+
 import torch
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from config.settings import DEFAULT_EMBEDDING_MODEL
-
-# Ensure Hugging Face operates 100% offline using locally cached weights
-# to eliminate 50+ second network DNS lookup & retry loops.
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
 logger = logging.getLogger(__name__)
 
